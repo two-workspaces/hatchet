@@ -37,6 +37,7 @@ HTML
 
 [ -n "${DATABASE_URL:-}" ] || notice "DATABASE_URL is empty. It should point at the Postgres service."
 
+export PGOPTIONS="-c client_min_messages=warning"
 q() { psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -qAtX "$@"; }
 
 # Postgres may still be starting (a fresh deploy starts every service at once). Wait for
