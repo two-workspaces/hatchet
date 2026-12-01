@@ -121,8 +121,9 @@ if [ "$ROLE" = engine ]; then
 fi
 
 # --- dashboard: first admin and tenant on a fresh database ----------------------------------
-tenants="$(q -c 'select count(*) from "Tenant"')" || notice "Could not read the tenants table; the deploy logs show why."
-if [ "$tenants" = 0 ]; then
+# Hatchet's migrations create an internal tenant of their own, so "fresh" means no users.
+users="$(q -c 'select count(*) from "User"')" || notice "Could not read the users table; the deploy logs show why."
+if [ "$users" = 0 ]; then
   ADMIN_EMAIL="$(printf '%s' "${ADMIN_EMAIL:-}" | tr -d '[:space:]')"
   echo "$ADMIN_EMAIL" | grep -Eq '^[^@]+@[^@]+\.[^@]+$' \
     || notice "ADMIN_EMAIL must be an email address; it is \"$ADMIN_EMAIL\". The first admin signs in with it, and is created once it is fixed."
