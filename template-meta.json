@@ -1,0 +1,7 @@
+{
+  "name": "Hatchet",
+  "short_name": "Hatchet Server",
+  "description": "Durable task queue and workflow engine: workers, retries, cron, dashboard",
+  "category": "Queues",
+  "image": "https://raw.githubusercontent.com/two-workspaces/hatchet/main/icon.svg"
+}

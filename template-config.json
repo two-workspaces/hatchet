@@ -1,0 +1,211 @@
+{
+  "services": {
+    "99e6601d-ae40-45db-bb6f-5eaaa8c58f86": {
+      "icon": "https://raw.githubusercontent.com/two-workspaces/hatchet/main/icon.svg",
+      "name": "Hatchet",
+      "deploy": {
+        "startCommand": null,
+        "healthcheckPath": "/api/ready",
+        "restartPolicyType": "ON_FAILURE",
+        "restartPolicyMaxRetries": 10
+      },
+      "source": {
+        "repo": "https://github.com/two-workspaces/hatchet",
+        "rootDirectory": null
+      },
+      "variables": {
+        "HATCHET_SERVICE": {
+          "defaultValue": "dashboard",
+          "description": "Runs the API and the web dashboard. Leave as is.",
+          "isOptional": false
+        },
+        "PORT": {
+          "defaultValue": "80",
+          "description": "Port of the dashboard; the Railway domain points here. Leave it at 80.",
+          "isOptional": false
+        },
+        "ADMIN_EMAIL": {
+          "defaultValue": "admin@example.com",
+          "description": "Email of the first admin, created on the first boot. Change it to yours before deploying.",
+          "isOptional": false
+        },
+        "ADMIN_PASSWORD": {
+          "defaultValue": "${{secret(20, \"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789\")}}Aa7",
+          "description": "Generated password for the first admin; copy it from here to sign in. Only used on the first boot.",
+          "isOptional": false
+        },
+        "ADMIN_NAME": {
+          "defaultValue": "Admin",
+          "description": "Display name of the first admin, used on the first boot.",
+          "isOptional": false
+        },
+        "TENANT_NAME": {
+          "defaultValue": "Default",
+          "description": "Name of the first tenant (Hatchet's word for a workspace), used on the first boot.",
+          "isOptional": false
+        },
+        "SERVER_URL": {
+          "defaultValue": "https://${{RAILWAY_PUBLIC_DOMAIN}}",
+          "description": "Address people open the dashboard at. Set it to your custom domain when you add one.",
+          "isOptional": false
+        },
+        "SERVER_ALLOW_SIGNUP": {
+          "defaultValue": "false",
+          "description": "Lets anyone who opens the dashboard create an account. Off; turn it on only while teammates sign up, then invite them.",
+          "isOptional": true
+        },
+        "SERVER_GRPC_BROADCAST_ADDRESS": {
+          "defaultValue": "${{Engine.RAILWAY_TCP_PROXY_DOMAIN}}:${{Engine.RAILWAY_TCP_PROXY_PORT}}",
+          "description": "Address workers outside Railway connect to (the engine's TCP proxy). It is written into every API token. Leave as is.",
+          "isOptional": false
+        },
+        "SERVER_INTERNAL_CLIENT_INTERNAL_GRPC_BROADCAST_ADDRESS": {
+          "defaultValue": "${{Engine.RAILWAY_PRIVATE_DOMAIN}}:7070",
+          "description": "The engine's address on the private network, for the dashboard and for workers inside this project. Leave as is.",
+          "isOptional": false
+        },
+        "ENGINE_PRIVATE_ADDRESS": {
+          "defaultValue": "${{Engine.RAILWAY_PRIVATE_DOMAIN}}:7070",
+          "description": "The engine's address on the private network, for the dashboard and for workers inside this project. Leave as is.",
+          "isOptional": false
+        },
+        "DATABASE_URL": {
+          "defaultValue": "postgresql://${{Postgres.POSTGRES_USER}}:${{Postgres.POSTGRES_PASSWORD}}@${{Postgres.RAILWAY_PRIVATE_DOMAIN}}:5432/${{Postgres.POSTGRES_DB}}?sslmode=disable",
+          "description": "Postgres over the private network: Hatchet's database and its task queue. Leave as is.",
+          "isOptional": false
+        },
+        "DATABASE_MAX_CONNS": {
+          "defaultValue": "20",
+          "description": "Most Postgres connections this service opens. Leave room for the other service: Postgres allows 200.",
+          "isOptional": false
+        },
+        "RAILWAY_HEALTHCHECK_TIMEOUT_SEC": {
+          "defaultValue": "600",
+          "description": "The first boot creates the database tables before the dashboard opens; give it time.",
+          "isOptional": false
+        }
+      },
+      "networking": {
+        "serviceDomains": {
+          "<hasDomain>:80": {
+            "port": 80
+          }
+        },
+        "tcpProxies": {}
+      },
+      "volumeMounts": {}
+    },
+    "20d3ab9b-cbe9-41e0-8d1b-8129bcc3e925": {
+      "icon": "https://raw.githubusercontent.com/two-workspaces/hatchet/main/icon.svg",
+      "name": "Engine",
+      "deploy": {
+        "startCommand": null,
+        "healthcheckPath": "/ready",
+        "restartPolicyType": "ON_FAILURE",
+        "restartPolicyMaxRetries": 10
+      },
+      "source": {
+        "repo": "https://github.com/two-workspaces/hatchet",
+        "rootDirectory": null
+      },
+      "variables": {
+        "HATCHET_SERVICE": {
+          "defaultValue": "engine",
+          "description": "Runs the Hatchet engine: the gRPC server workers connect to, the scheduler and the queue. Leave as is.",
+          "isOptional": false
+        },
+        "PORT": {
+          "defaultValue": "8733",
+          "description": "The engine's health port, which Railway's healthcheck reads. Leave it at 8733.",
+          "isOptional": false
+        },
+        "SERVER_URL": {
+          "defaultValue": "${{Hatchet.SERVER_URL}}",
+          "description": "The dashboard's address, used in links the engine sends. Leave as is.",
+          "isOptional": false
+        },
+        "SERVER_GRPC_BROADCAST_ADDRESS": {
+          "defaultValue": "${{Engine.RAILWAY_TCP_PROXY_DOMAIN}}:${{Engine.RAILWAY_TCP_PROXY_PORT}}",
+          "description": "Address workers outside Railway connect to (the engine's TCP proxy). It is written into every API token. Leave as is.",
+          "isOptional": false
+        },
+        "ENGINE_PRIVATE_ADDRESS": {
+          "defaultValue": "${{RAILWAY_PRIVATE_DOMAIN}}:7070",
+          "description": "This engine's address on the private network. Leave as is.",
+          "isOptional": false
+        },
+        "DATABASE_URL": {
+          "defaultValue": "postgresql://${{Postgres.POSTGRES_USER}}:${{Postgres.POSTGRES_PASSWORD}}@${{Postgres.RAILWAY_PRIVATE_DOMAIN}}:5432/${{Postgres.POSTGRES_DB}}?sslmode=disable",
+          "description": "Postgres over the private network: Hatchet's database and its task queue. Leave as is.",
+          "isOptional": false
+        },
+        "DATABASE_MAX_CONNS": {
+          "defaultValue": "20",
+          "description": "Most Postgres connections this service opens. Leave room for the other service: Postgres allows 200.",
+          "isOptional": false
+        },
+        "RAILWAY_HEALTHCHECK_TIMEOUT_SEC": {
+          "defaultValue": "600",
+          "description": "The engine waits for the database migration before it starts; give it time.",
+          "isOptional": false
+        }
+      },
+      "networking": {
+        "serviceDomains": {},
+        "tcpProxies": {
+          "7070": {}
+        }
+      },
+      "volumeMounts": {}
+    },
+    "87e4f1a2-7d35-416f-91ee-eeaf62570e7c": {
+      "icon": "https://devicons.railway.app/i/postgresql.svg",
+      "name": "Postgres",
+      "deploy": {
+        "startCommand": "docker-entrypoint.sh postgres -c max_connections=200",
+        "healthcheckPath": null,
+        "restartPolicyType": "ON_FAILURE",
+        "restartPolicyMaxRetries": 10
+      },
+      "source": {
+        "image": "postgres:17.12-alpine"
+      },
+      "variables": {
+        "POSTGRES_DB": {
+          "defaultValue": "hatchet",
+          "description": "Database name",
+          "isOptional": false
+        },
+        "POSTGRES_USER": {
+          "defaultValue": "hatchet",
+          "description": "Database user",
+          "isOptional": false
+        },
+        "POSTGRES_PASSWORD": {
+          "defaultValue": "${{secret(32, \"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789\")}}",
+          "description": "Generated database password",
+          "isOptional": false
+        },
+        "PGDATA": {
+          "defaultValue": "/var/lib/postgresql/data/pgdata",
+          "description": "Data subdirectory, which keeps Postgres happy on Railway volumes",
+          "isOptional": false
+        },
+        "RAILWAY_DEPLOYMENT_DRAINING_SECONDS": {
+          "defaultValue": "60",
+          "description": "Time for Postgres to shut down cleanly on redeploy",
+          "isOptional": false
+        }
+      },
+      "networking": {
+        "serviceDomains": {},
+        "tcpProxies": {}
+      },
+      "volumeMounts": {
+        "87e4f1a2-7d35-416f-91ee-eeaf62570e7c": {
+          "mountPath": "/var/lib/postgresql/data"
+        }
+      }
+    }
+  }
+}
